@@ -27,6 +27,7 @@ function copyEmail(e: React.MouseEvent) {
 export default function Layout({ children }: LayoutProps) {
     const [activeSection, setActiveSection] = useState('about');
     const isManualScroll = useRef(false);
+    const navRef = useRef<HTMLElement>(null);
     const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
 
     const checkActiveSection = () => {
@@ -61,6 +62,16 @@ export default function Layout({ children }: LayoutProps) {
         };
     }, []);
 
+    // On phones the nav is a single horizontally scrolling row; keep the
+    // active item visible as the page scrolls.
+    useEffect(() => {
+        const nav = navRef.current;
+        if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+        const link = nav.querySelector<HTMLElement>(`a[href$="#${activeSection}"]`);
+        if (!link) return;
+        nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2, behavior: 'smooth' });
+    }, [activeSection]);
+
     const handleNavClick = (section: string) => {
         isManualScroll.current = true;
         setActiveSection(section);
@@ -91,7 +102,7 @@ export default function Layout({ children }: LayoutProps) {
                         <span className={styles.dot} aria-hidden="true">●</span> Amazon · Seattle, WA
                     </p>
 
-                    <nav className={styles.nav} aria-label="Sections">
+                    <nav ref={navRef} className={styles.nav} aria-label="Sections">
                         {SECTIONS.map(({ id, label }) => (
                             <Link
                                 key={id}
@@ -109,7 +120,7 @@ export default function Layout({ children }: LayoutProps) {
                         </Link>
                         <Link href="/deadlines" className={styles.navLink}>
                             <span className={styles.navMarker} aria-hidden="true" />
-                            Deadlines
+                            <span className={styles.glowLabel}>Deadlines</span>
                         </Link>
                     </nav>
 
