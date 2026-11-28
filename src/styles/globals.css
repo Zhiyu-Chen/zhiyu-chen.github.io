@@ -14,6 +14,11 @@
   --accent: #3b5bdb;
   --accent-hover: #2f48b5;
   --accent-soft: rgba(59, 91, 219, 0.1);
+  --accent-2: #0ca5b8;
+  --highlight: rgba(250, 204, 21, 0.38);
+  --glow-1: rgba(59, 91, 219, 0.10);
+  --glow-2: rgba(12, 165, 184, 0.09);
+  --glow-3: rgba(245, 159, 0, 0.07);
 
   /* Badge */
   --badge-bg: #f1f0ed;
@@ -52,6 +57,11 @@
     --accent: #8da2fb;
     --accent-hover: #aab8fc;
     --accent-soft: rgba(141, 162, 251, 0.14);
+    --accent-2: #5ed3e2;
+    --highlight: rgba(250, 204, 21, 0.22);
+    --glow-1: rgba(141, 162, 251, 0.10);
+    --glow-2: rgba(94, 211, 226, 0.07);
+    --glow-3: rgba(245, 159, 0, 0.04);
 
     --badge-bg: #25252a;
     --badge-text: #c9c7c2;
@@ -81,6 +91,22 @@ body {
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
   scroll-padding-top: 2rem;
+}
+
+body {
+  background: transparent;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 28rem at 85% -8%, var(--glow-1), transparent 70%),
+    radial-gradient(36rem 26rem at 8% 105%, var(--glow-2), transparent 70%),
+    radial-gradient(30rem 22rem at 55% 45%, var(--glow-3), transparent 70%);
 }
 
 a {

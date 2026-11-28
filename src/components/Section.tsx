@@ -18,18 +18,31 @@ export default function Section({ title, children, id, aside, className = '' }: 
       <div className="section-content">{children}</div>
       <style jsx>{`
         .section {
-          margin-bottom: 3.75rem;
+          margin-bottom: 4.25rem;
           scroll-margin-top: 1.5rem;
         }
         .section-head {
           display: flex;
           align-items: baseline;
           gap: 0.75rem;
-          margin-bottom: 1.5rem;
+          margin-bottom: 1.6rem;
+          padding-bottom: 0.75rem;
+          border-bottom: 1px solid var(--border);
+          position: relative;
+        }
+        .section-head::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          bottom: -1px;
+          width: 3rem;
+          height: 2px;
+          border-radius: 2px;
+          background: linear-gradient(90deg, var(--accent), var(--accent-2));
         }
         .section-title {
           font-family: var(--font-serif);
-          font-size: 1.6rem;
+          font-size: 1.7rem;
           font-weight: 600;
           letter-spacing: -0.01em;
           color: var(--text);
@@ -41,6 +54,19 @@ export default function Section({ title, children, id, aside, className = '' }: 
         }
         .section-content {
           color: var(--text-muted);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          @supports (animation-timeline: view()) {
+            .section {
+              animation: section-rise linear both;
+              animation-timeline: view();
+              animation-range: entry 0% entry 25%;
+            }
+          }
+        }
+        @keyframes section-rise {
+          from { opacity: 0; transform: translateY(24px); }
+          to { opacity: 1; transform: none; }
         }
       `}</style>
     </section>

@@ -29,7 +29,9 @@ export default function Publications() {
             <ul className="year-items">
               {byYear[year].map((p) => (
                 <li className="pub" key={p.url}>
-                  <p className="pub-title">{p.title}</p>
+                  <p className="pub-title">
+                    <a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a>
+                  </p>
                   <div className="pub-authors">
                     <Authors authors={p.authors} />
                   </div>
@@ -61,7 +63,7 @@ export default function Publications() {
           font-size: 1.05rem;
           font-weight: 600;
           color: var(--text-faint);
-          padding-top: 0.15rem;
+          padding-top: 0.85rem;
           font-variant-numeric: tabular-nums;
           position: sticky;
           top: 1rem;
@@ -71,13 +73,35 @@ export default function Publications() {
           list-style: none;
           display: flex;
           flex-direction: column;
-          gap: 1rem;
+          gap: 0.15rem;
+        }
+        .pub {
+          position: relative;
+          margin-left: -1rem;
+          padding: 0.75rem 1rem;
+          border-radius: var(--radius-md);
+          border: 1px solid transparent;
+          transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .pub:hover {
+          background: var(--surface);
+          border-color: var(--border);
+          box-shadow: var(--shadow-sm);
         }
         .pub-title {
           font-size: 1.06rem;
           font-weight: 500;
           line-height: 1.4;
           color: var(--text);
+        }
+        .pub-title a {
+          color: inherit;
+          background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
+          transition: background-size 0.3s ease, color 0.2s ease;
+        }
+        .pub-title a:hover {
+          color: var(--accent);
+          background-size: 100% 1px;
         }
         .pub-authors {
           margin-top: 0.3rem;
