@@ -10,6 +10,11 @@ const MS_PER_DAY = 86_400_000;
 const aoeStart = (iso: string) => new Date(`${iso}T00:00:00-12:00`).getTime();
 const aoeEnd = (iso: string) => new Date(`${iso}T23:59:59-12:00`).getTime();
 
+// What a countdown points at: a deadline is due at the end of its day, while
+// a period (rebuttal, the conference itself) begins at the start of its first day.
+const dueAt = (s: { start: string; end: string }) =>
+  s.start === s.end ? aoeEnd(s.start) : aoeStart(s.start);
+
 const SHORT: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', timeZone: 'UTC' };
 const LONG: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' };
 const asUtc = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -40,6 +45,7 @@ function steps(d: Deadline): Omit<Step, 'state'>[] {
   if (d.abstract) s.push({ label: 'Abstract', start: d.abstract, end: d.abstract });
   if (d.paper) s.push({ label: 'Full paper', start: d.paper, end: d.paper });
   if (d.rebuttalStart) s.push({ label: 'Rebuttal', start: d.rebuttalStart, end: d.rebuttalEnd ?? d.rebuttalStart });
+  if (d.commitment) s.push({ label: 'Commitment', start: d.commitment, end: d.commitment });
   if (d.notification) s.push({ label: 'Notification', start: d.notification, end: d.notification });
   if (d.cameraReady) s.push({ label: 'Camera-ready', start: d.cameraReady, end: d.cameraReady });
   if (d.confStart) s.push({ label: 'Conference', start: d.confStart, end: d.confEnd || d.confStart });
@@ -71,9 +77,16 @@ function buildRow(d: Deadline, now: number | null): Row {
   // Order by when the next milestone is due (what the countdown shows);
   // something happening right now goes first.
   const sortKey = next
-    ? next.state === 'current' ? 0 : aoeEnd(next.start)
+    ? next.state === 'current' ? 0 : dueAt(next)
     : d.paper ? aoeEnd(d.paper) : Number.MAX_SAFE_INTEGER;
   return { d, steps: withState, next, ended, sortKey };
+}
+
+// Whole days remaining, rounded down like a normal countdown.
+function daysText(ms: number): string {
+  const days = Math.floor(ms / MS_PER_DAY);
+  if (days < 1) return '< 1 day';
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
 function Countdown({ next, now }: { next: Step | null; now: number | null }) {
@@ -82,15 +95,19 @@ function Countdown({ next, now }: { next: Step | null; now: number | null }) {
   let soon = false;
   if (now !== null && next) {
     if (next.state === 'current') {
-      const left = Math.ceil((aoeEnd(next.end) - now) / MS_PER_DAY);
       num = next.start === next.end ? 'Today' : 'Now';
-      label = next.start === next.end ? `${next.label} due` : `${next.label} · ${left} ${left === 1 ? 'day' : 'days'} left`;
+      label = next.start === next.end
+        ? `${next.label} due`
+        : `${next.label} · ${daysText(aoeEnd(next.end) - now)} left`;
       soon = true;
     } else {
-      const days = Math.ceil((aoeEnd(next.start) - now) / MS_PER_DAY);
-      num = <>{days}<small>{days === 1 ? ' day' : ' days'}</small></>;
+      const ms = dueAt(next) - now;
+      const days = Math.floor(ms / MS_PER_DAY);
+      num = days < 1
+        ? <><small>&lt; </small>1<small> day</small></>
+        : <>{days}<small>{days === 1 ? ' day' : ' days'}</small></>;
       label = `until ${next.label.toLowerCase()}`;
-      soon = days <= 14;
+      soon = days < 14;
     }
   }
   if (num === null) return null;
@@ -167,7 +184,7 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
           ))}
         </ol>
       ) : (
-        <p className="tbd">Dates to be announced</p>
+        <p className="tbd">TBA</p>
       )}
 
       <Countdown next={row.next} now={now} />
@@ -218,8 +235,9 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
           display: flex;
           flex-direction: column;
           gap: 0.1rem;
+          min-width: 0;
           padding-top: 1.1rem;
-          padding-right: 0.5rem;
+          padding-right: 0.4rem;
         }
         /* connecting line */
         .step::before {
@@ -249,12 +267,14 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
           border: 1.5px solid var(--border-strong);
         }
         .step-label {
-          font-size: 0.7rem;
+          font-size: 0.68rem;
           font-weight: 600;
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: 0.01em;
+          line-height: 1.25;
           color: var(--text-faint);
-          white-space: nowrap;
+          /* may wrap at the hyphen in "Camera-ready", never mid-word */
+          white-space: normal;
         }
         .step-date {
           font-size: 0.88rem;
@@ -299,7 +319,7 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
           overflow: hidden;
           clip: rect(0 0 0 0);
         }
-        @media (max-width: 1100px) {
+        @media (max-width: 1180px) {
           .row {
             grid-template-columns: minmax(0, 1fr) auto;
             gap: 1rem 1.5rem;
