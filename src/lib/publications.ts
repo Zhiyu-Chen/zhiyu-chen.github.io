@@ -10,6 +10,38 @@ export interface Publication {
 
 export const publications: Publication[] = [
   {
+    title: 'DI-Bench: Systematically Generating In-Domain Data Intelligence Benchmarks for Enterprise Agents',
+    url: 'https://aclanthology.org/2026.emnlp-industry.183/',
+    authors: 'J. Zhang, K. Surrao, T. Nitayanont, Y. Zhang, R. Singh, Z. Chen, J. Huang, Z. Tang, S. A. Akbar, O. Alonso, E. Cornejo, Y. Li, Y. Zhang',
+    venue: 'EMNLP (Industry)',
+    tag: 'EMNLP',
+    year: 2026,
+  },
+  {
+    title: 'Updatable Balanced Index for Fast On-device Search with Auto-selection Model',
+    url: 'https://ieeexplore.ieee.org/abstract/document/11629412',
+    authors: 'Y. Ji, S. Wang, Z. Chen, Y. Sun, Z. Peng',
+    venue: 'ICDE',
+    tag: 'ICDE',
+    year: 2026,
+  },
+  {
+    title: 'PGGA: A Plan-Grounded GUI Agent for Automated Device Support',
+    url: 'https://aclanthology.org/2026.alvr-main.9/',
+    authors: 'L. Hsiung, Z. Chen, S. Kim, Q. Liu',
+    venue: 'ALVR Workshop (at ACL)',
+    tag: 'ALVR',
+    year: 2026,
+  },
+  {
+    title: 'Look Where You’re Told: Instruction-Consistent Attention for GUI Grounding',
+    url: 'https://aclanthology.org/2026.alvr-main.12/',
+    authors: 'S. Kim, Z. Chen, X. Li, Q. Liu',
+    venue: 'ALVR Workshop (at ACL)',
+    tag: 'ALVR',
+    year: 2026,
+  },
+  {
     title: 'Efficient Low-Rank Index Routing for High-Dimensional Approximate Nearest Neighbor Search',
     url: 'https://www.sciencedirect.com/science/article/abs/pii/S0306457325004005',
     authors: 'Y. Li, S. Wang, Z. Chen, Z. Peng',
