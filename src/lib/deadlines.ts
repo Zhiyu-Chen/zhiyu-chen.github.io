@@ -1,8 +1,3 @@
-export interface Milestone {
-  label: string;
-  date: string; // ISO YYYY-MM-DD, or '' if TBD
-}
-
 export interface Deadline {
   conference: string;
   url: string;
@@ -120,11 +115,14 @@ export const deadlines: Deadline[] = [
   },
   {
     conference: 'SIGIR 2027',
-    url: 'https://sigir2027.org/',
-    location: 'TBD',
-    paper: '',
-    confStart: '',
-    confEnd: '',
-    note: 'Dates TBD',
+    url: 'https://sigir2027.org/pages/submit-tracks.html',
+    location: 'San Jose, CA, USA',
+    abstract: '2027-01-14',
+    paper: '2027-01-21',
+    notification: '2027-04-05',
+    cameraReady: '2027-04-30',
+    confStart: '2027-07-19',
+    confEnd: '2027-07-24',
+    note: 'Full Papers track',
   },
 ];
