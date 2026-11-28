@@ -93,9 +93,10 @@ function Countdown({ next, now }: { next: Step | null; now: number | null }) {
       soon = days <= 14;
     }
   }
+  if (num === null) return null;
   return (
     <div className={`cd ${soon ? 'soon' : ''}`}>
-      {num !== null && <span className="cd-num">{num}</span>}
+      <span className="cd-num">{num}</span>
       {label && <span className="cd-label">{label}</span>}
       <style jsx>{`
         .cd {
@@ -179,6 +180,9 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
           gap: 1.75rem;
           padding: 1.25rem 0;
           border-bottom: 1px solid var(--border);
+        }
+        .row:last-child {
+          border-bottom: none;
         }
         .info {
           min-width: 0;

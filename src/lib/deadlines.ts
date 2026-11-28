@@ -125,4 +125,12 @@ export const deadlines: Deadline[] = [
     confEnd: '2027-07-24',
     note: 'Full Papers track',
   },
+  {
+    conference: 'COLM 2027',
+    url: 'https://colmweb.org/',
+    location: 'TBD',
+    paper: '',
+    confStart: '',
+    confEnd: '',
+  },
 ];
