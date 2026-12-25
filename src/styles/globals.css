@@ -6,7 +6,7 @@
   --surface-hover: #f5f5f4;
   --text: #1c1c1e;
   --text-muted: #57534e;
-  --text-faint: #8a857e;
+  --text-faint: #736e67;
   --border: #e8e6e1;
   --border-strong: #d6d3cd;
 
@@ -50,7 +50,7 @@
     --surface-hover: #1f1f23;
     --text: #f2f2f3;
     --text-muted: #a8a6a2;
-    --text-faint: #76736e;
+    --text-faint: #8d8a84;
     --border: #28282c;
     --border-strong: #36363b;
 
@@ -85,8 +85,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: clamp(17px, 15.5px + 0.32vw, 19px);
-  line-height: 1.6;
+  font-size: clamp(16px, 15px + 0.11vw, 17px);
+  line-height: 1.55;
+  letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;

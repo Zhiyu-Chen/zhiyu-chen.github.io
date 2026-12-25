@@ -5,7 +5,6 @@ import { Inter, Fraunces } from "next/font/google";
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-geist",
   display: "swap",
 });
 
@@ -13,13 +12,19 @@ const serif = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-serif-display",
   display: "swap",
 });
 
 export default function App({ Component, pageProps }: AppProps) {
   return (
-    <div className={`${inter.variable} ${serif.variable}`}>
+    <div>
+      {/* On :root, because that is where globals.css builds --font-sans / --font-serif. */}
+      <style jsx global>{`
+        :root {
+          --font-geist: ${inter.style.fontFamily};
+          --font-serif-display: ${serif.style.fontFamily};
+        }
+      `}</style>
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-81JL9108VP"
         strategy="afterInteractive"

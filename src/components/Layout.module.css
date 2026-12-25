@@ -14,7 +14,7 @@
     align-self: start;
     height: 100vh;
     overflow-y: auto;
-    padding: clamp(1.75rem, 3.5vw, 3rem) clamp(1.25rem, 1.8vw, 2.25rem);
+    padding: clamp(1.75rem, 2.8vw, 2.5rem) clamp(1.25rem, 1.8vw, 2.25rem);
     border-right: 1px solid var(--border);
     background: linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 70%, transparent), transparent);
     display: flex;
@@ -61,7 +61,7 @@
 
 .role {
     margin-top: 1rem;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text);
 }
@@ -174,10 +174,31 @@
 
 /* ---------- Socials ---------- */
 .socials {
+    position: relative;
     margin-top: 1.5rem;
     display: flex;
     gap: 0.35rem;
     flex-wrap: wrap;
+}
+
+.copied {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 2px);
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--bg);
+    background: var(--text);
+    border-radius: var(--radius-sm);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.copiedShown {
+    opacity: 1;
 }
 
 .socialLink {
@@ -204,13 +225,13 @@
 .main {
     width: 100%;
     max-width: 1060px;
-    padding: clamp(2.5rem, 4vw, 3.75rem) clamp(1.5rem, 3.5vw, 3.5rem) 2rem;
+    padding: clamp(2.5rem, 4vw, 3.75rem) clamp(1.5rem, 3.5vw, 3.5rem) 1rem;
 }
 
 .footer {
     width: 100%;
     max-width: 1060px;
-    padding: 2rem clamp(1.5rem, 3.5vw, 3.5rem) 3rem;
+    padding: 1.5rem clamp(1.5rem, 3.5vw, 3.5rem) 2rem;
 }
 
 .footer p {
@@ -221,7 +242,7 @@
 /* ---------- Short desktop viewports: compact sidebar so menu fits ---------- */
 @media (min-width: 901px) and (max-height: 760px) {
     .sidebar {
-        padding: 1.5rem clamp(1.25rem, 1.8vw, 2.25rem);
+        padding: 1.1rem clamp(1.25rem, 1.8vw, 2.25rem);
     }
 
     .avatar {
@@ -240,7 +261,7 @@
 
     .role {
         margin-top: 0.6rem;
-        font-size: 0.95rem;
+        font-size: 0.88rem;
     }
 
     .nav {
@@ -248,7 +269,7 @@
     }
 
     .navLink {
-        padding: 0.22rem 0;
+        padding: 0.16rem 0;
     }
 
     .socials {

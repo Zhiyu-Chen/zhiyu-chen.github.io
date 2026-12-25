@@ -18,26 +18,26 @@ const SECTIONS = [
     { id: 'hobbies', label: 'Hobbies' },
 ];
 
-function copyEmail(e: React.MouseEvent) {
-    e.preventDefault();
-    navigator.clipboard.writeText('zhiyuchen.ai@gmail.com');
-    window.location.href = 'mailto:zhiyuchen.ai@gmail.com';
-}
-
 export default function Layout({ children }: LayoutProps) {
     const [activeSection, setActiveSection] = useState('about');
+    const [copied, setCopied] = useState(false);
+    const copiedTimeout = useRef<NodeJS.Timeout | null>(null);
     const isManualScroll = useRef(false);
     const navRef = useRef<HTMLElement>(null);
     const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
 
     const checkActiveSection = () => {
-        const scrollPosition = window.scrollY + window.innerHeight / 3;
+        const scrollPosition = window.scrollY + window.innerHeight / 4;
         let current = '';
         for (const { id } of SECTIONS) {
             const element = document.getElementById(id);
             if (element && element.offsetTop <= scrollPosition) {
                 current = id;
             }
+        }
+        // The last section is too short to reach the reading line, so the page end selects it.
+        if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+            current = SECTIONS[SECTIONS.length - 1].id;
         }
         if (current) setActiveSection(current);
     };
@@ -47,8 +47,8 @@ export default function Layout({ children }: LayoutProps) {
             if (isManualScroll.current) {
                 if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
                 scrollTimeout.current = setTimeout(() => {
+                    // Keep the clicked item active: near the page end several sections share one scroll position.
                     isManualScroll.current = false;
-                    checkActiveSection();
                 }, 100);
                 return;
             }
@@ -71,6 +71,18 @@ export default function Layout({ children }: LayoutProps) {
         if (!link) return;
         nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2, behavior: 'smooth' });
     }, [activeSection]);
+
+    // The link still opens the mail app; copying covers visitors who don't have one.
+    const copyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText('zhiyuchen.ai@gmail.com');
+        } catch {
+            return; // not copied, so don't say it was
+        }
+        setCopied(true);
+        if (copiedTimeout.current) clearTimeout(copiedTimeout.current);
+        copiedTimeout.current = setTimeout(() => setCopied(false), 2000);
+    };
 
     const handleNavClick = (section: string) => {
         isManualScroll.current = true;
@@ -125,6 +137,9 @@ export default function Layout({ children }: LayoutProps) {
                     </nav>
 
                     <div className={styles.socials}>
+                        <span role="status" className={`${styles.copied} ${copied ? styles.copiedShown : ''}`}>
+                            {copied ? 'Email copied' : ''}
+                        </span>
                         <a href="mailto:zhiyuchen.ai@gmail.com" onClick={copyEmail} aria-label="Email" className={styles.socialLink}>
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
                         </a>

@@ -1,7 +1,7 @@
 import Section from './Section';
 
 const reviewer = [
-  'WSDM 2022–2027', 'NeurIPS 2023–2026', 'SIGIR 2022–2026', 'CIKM 2020, 2025',
+  'WSDM 2022–2027', 'NeurIPS 2023–2026', 'SIGIR 2022–2027', 'CIKM 2020, 2025',
   'KDD 2022–2025', 'ICLR 2024–2026', 'TheWebConf 2022–2026', 'COLING 2022, 2025',
   'NAACL 2025', 'SemEval 2024–2025', 'ECML PKDD 2023–2024', 'EMNLP 2023–2024',
   'IJCAI 2023', 'ACL 2023', 'TKDE 2021',
@@ -29,7 +29,7 @@ export default function Services() {
         </ul>
       </div>
       <style jsx>{`
-        .group { margin-bottom: 1.6rem; }
+        .group { margin-bottom: 1.2rem; }
         .group:last-child { margin-bottom: 0; }
         h3 {
           font-size: 0.78rem;
@@ -37,7 +37,7 @@ export default function Services() {
           letter-spacing: 0.06em;
           font-weight: 700;
           color: var(--text-faint);
-          margin-bottom: 0.6rem;
+          margin-bottom: 0.4rem;
         }
         .line {
           font-size: 1rem;
@@ -57,11 +57,6 @@ export default function Services() {
           border-radius: 999px;
           font-size: 0.9rem;
           color: var(--text-muted);
-          transition: border-color 0.18s ease, color 0.18s ease;
-        }
-        .tags li:hover {
-          color: var(--accent);
-          border-color: var(--accent);
         }
       `}</style>
     </Section>

@@ -7,11 +7,13 @@ export default function Experience() {
       <div className="exp">
         <div className="item">
           <div className="header">
-            <div className="logo"><Image src="/images/logos/amazon.png" alt="Amazon" width={40} height={40} /></div>
+            <div className="logo inset"><Image src="/images/logos/amazon.png" alt="Amazon" width={44} height={44} /></div>
             <div className="text">
-              <h3>Applied Scientist Intern</h3>
+              <div className="top">
+                <h3>Applied Scientist Intern</h3>
+                <span className="dates">May 2021 – Sep 2021</span>
+              </div>
               <p className="company">Amazon · Seattle, WA, US (remote)</p>
-              <p className="duration">May 2021 – Sep 2021</p>
             </div>
           </div>
           <ul className="bullets">
@@ -22,11 +24,13 @@ export default function Experience() {
 
         <div className="item">
           <div className="header">
-            <div className="logo"><Image src="/images/logos/zhuiyi.png" alt="Zhuiyi Technology" width={40} height={40} /></div>
+            <div className="logo inset"><Image src="/images/logos/zhuiyi.png" alt="Zhuiyi Technology" width={44} height={44} /></div>
             <div className="text">
-              <h3>Applied Science Intern</h3>
+              <div className="top">
+                <h3>Applied Science Intern</h3>
+                <span className="dates">May 2019 – Sep 2019</span>
+              </div>
               <p className="company">Zhuiyi Technology · Shenzhen, Guangdong, China</p>
-              <p className="duration">May 2019 – Sep 2019</p>
             </div>
           </div>
           <ul className="bullets">
@@ -37,11 +41,13 @@ export default function Experience() {
 
         <div className="item">
           <div className="header">
-            <div className="logo"><Image src="/images/logos/bloomberg.png" alt="Bloomberg" width={40} height={40} /></div>
+            <div className="logo"><Image src="/images/logos/bloomberg.png" alt="Bloomberg" width={44} height={44} /></div>
             <div className="text">
-              <h3>Applied Science Intern</h3>
+              <div className="top">
+                <h3>Applied Science Intern</h3>
+                <span className="dates">Jun 2016 – Aug 2016</span>
+              </div>
               <p className="company">Bloomberg · Princeton, NJ, USA</p>
-              <p className="duration">Jun 2016 – Aug 2016</p>
             </div>
           </div>
           <ul className="bullets">
@@ -54,46 +60,47 @@ export default function Experience() {
         .exp {
           display: flex;
           flex-direction: column;
-          gap: 1.4rem;
-          border-left: 1px solid var(--border);
-          padding-left: 1.5rem;
-        }
-        .item {
-          position: relative;
-        }
-        .item::before {
-          content: '';
-          position: absolute;
-          left: calc(-1.5rem - 1px);
-          top: 0.5rem;
-          width: 9px;
-          height: 9px;
-          border-radius: 50%;
-          background: var(--bg);
-          border: 2px solid var(--border-strong);
-          transform: translateX(-50%);
-          transition: border-color 0.2s ease;
-        }
-        .item:hover::before {
-          border-color: var(--accent);
+          gap: 1.3rem;
         }
         .header {
           display: flex;
           align-items: flex-start;
-          gap: 0.85rem;
-          margin-bottom: 0.6rem;
+          gap: 1rem;
+          margin-bottom: 0.35rem;
         }
         .logo {
           flex-shrink: 0;
-          width: 40px;
-          height: 40px;
-          border-radius: 9px;
+          width: 44px;
+          height: 44px;
+          border-radius: 10px;
           overflow: hidden;
           background: #fff;
           border: 1px solid var(--border);
           display: flex;
           align-items: center;
           justify-content: center;
+        }
+        .inset :global(img) {
+          width: 32px;
+          height: 32px;
+          object-fit: contain;
+        }
+        .top {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          justify-content: space-between;
+          column-gap: 1rem;
+        }
+        .text {
+          flex: 1;
+          min-width: 0;
+        }
+        .dates {
+          font-size: 0.92rem;
+          color: var(--text-faint);
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
         }
         h3 {
           font-size: 1.06rem;
@@ -103,22 +110,17 @@ export default function Experience() {
         .company {
           margin-top: 0.1rem;
           font-size: 0.98rem;
-          font-weight: 500;
           color: var(--text-muted);
-        }
-        .duration {
-          margin-top: 0.1rem;
-          font-size: 0.9rem;
-          color: var(--text-faint);
         }
         .bullets {
           list-style: none;
-          padding: 0;
+          padding: 0 0 0 calc(44px + 1rem);
           display: flex;
           flex-direction: column;
-          gap: 0.4rem;
+          gap: 0.2rem;
           font-size: 0.98rem;
-          line-height: 1.6;
+          line-height: 1.55;
+          text-wrap: pretty;
           color: var(--text-muted);
         }
         .bullets li {
@@ -130,6 +132,11 @@ export default function Experience() {
           position: absolute;
           left: 0;
           color: var(--text-faint);
+        }
+        @media (max-width: 560px) {
+          .bullets {
+            padding-left: 0;
+          }
         }
       `}</style>
     </Section>

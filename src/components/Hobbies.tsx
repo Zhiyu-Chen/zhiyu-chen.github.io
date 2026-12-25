@@ -27,14 +27,8 @@ export default function Hobbies() {
         .card {
           background: var(--surface);
           border: 1px solid var(--border);
-          padding: 1.25rem;
+          padding: 1rem 1.15rem;
           border-radius: var(--radius-md);
-          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .card:hover {
-          transform: translateY(-3px);
-          box-shadow: var(--shadow-md);
-          border-color: var(--border-strong);
         }
         .icon { font-size: 1.5rem; }
         h3 {

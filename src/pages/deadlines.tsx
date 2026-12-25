@@ -1,14 +1,9 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
-import { deadlines, type Deadline } from '../lib/deadlines';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { deadlines, steps, aoeStart, aoeEnd, HARD_DEADLINES, type Deadline, type Milestone } from '../lib/deadlines';
 
 const MS_PER_DAY = 86_400_000;
-
-// Deadlines are published as "11:59 pm AoE" (UTC-12), so a date is only
-// over once it has ended everywhere on Earth.
-const aoeStart = (iso: string) => new Date(`${iso}T00:00:00-12:00`).getTime();
-const aoeEnd = (iso: string) => new Date(`${iso}T23:59:59-12:00`).getTime();
 
 // What a countdown points at: a deadline is due at the end of its day, while
 // a period (rebuttal, the conference itself) begins at the start of its first day.
@@ -28,29 +23,19 @@ function fmtRange(start: string, end?: string): string {
   const a = asUtc(start);
   const b = asUtc(end);
   if (a.getUTCMonth() === b.getUTCMonth()) return `${fmtDay(start)}–${b.getUTCDate()}`;
-  return `${fmtDay(start)} – ${fmtDay(end)}`;
+  // Non-breaking spaces, so a narrow column can only wrap after the dash.
+  const day = (iso: string) => fmtDay(iso).replace(' ', '\u00a0');
+  return `${day(start)}\u00a0– ${day(end)}`;
 }
 
 type State = 'passed' | 'current' | 'next' | 'future' | 'unknown';
 
-interface Step {
-  label: string;
-  start: string;
-  end: string;
+interface Step extends Milestone {
   state: State;
 }
 
-function steps(d: Deadline): Omit<Step, 'state'>[] {
-  const s: Omit<Step, 'state'>[] = [];
-  if (d.abstract) s.push({ label: 'Abstract', start: d.abstract, end: d.abstract });
-  if (d.paper) s.push({ label: 'Full paper', start: d.paper, end: d.paper });
-  if (d.rebuttalStart) s.push({ label: 'Rebuttal', start: d.rebuttalStart, end: d.rebuttalEnd ?? d.rebuttalStart });
-  if (d.commitment) s.push({ label: 'Commitment', start: d.commitment, end: d.commitment });
-  if (d.notification) s.push({ label: 'Notification', start: d.notification, end: d.notification });
-  if (d.cameraReady) s.push({ label: 'Camera-ready', start: d.cameraReady, end: d.cameraReady });
-  if (d.confStart) s.push({ label: 'Conference', start: d.confStart, end: d.confEnd || d.confStart });
-  return s;
-}
+// Every conference shares these columns, so the same kind of date lines up.
+const COLUMNS = ['Abstract', 'Full paper', 'Rebuttal', 'Commitment', 'Notification', 'Camera-ready', 'Conference'];
 
 interface Row {
   d: Deadline;
@@ -82,6 +67,14 @@ function buildRow(d: Deadline, now: number | null): Row {
   return { d, steps: withState, next, ended, sortKey };
 }
 
+// Blue means one thing: you can still submit. Every later stage is neutral.
+const isOpen = (label: string) => label === 'Abstract' || label === 'Full paper';
+
+// A deadline in the visitor's own time zone, e.g. "Jan 5, 3:59 AM".
+function fmtLocal(ms: number): string {
+  return new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
 // Whole days remaining, rounded down like a normal countdown.
 function daysText(ms: number): string {
   const days = Math.floor(ms / MS_PER_DAY);
@@ -89,17 +82,17 @@ function daysText(ms: number): string {
   return `${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
-function Countdown({ next, now }: { next: Step | null; now: number | null }) {
+function Countdown({ row, now, mounted }: { row: Row; now: number | null; mounted: boolean }) {
+  const { next } = row;
   let num: ReactNode = null;
   let label = '';
-  let soon = false;
+  let until = false;
   if (now !== null && next) {
     if (next.state === 'current') {
       num = next.start === next.end ? 'Today' : 'Now';
       label = next.start === next.end
         ? `${next.label} due`
         : `${next.label} · ${daysText(aoeEnd(next.end) - now)} left`;
-      soon = true;
     } else {
       const ms = dueAt(next) - now;
       const days = Math.floor(ms / MS_PER_DAY);
@@ -107,43 +100,51 @@ function Countdown({ next, now }: { next: Step | null; now: number | null }) {
         ? <><small>&lt; </small>1<small> day</small></>
         : <>{days}<small>{days === 1 ? ' day' : ' days'}</small></>;
       label = `until ${next.label.toLowerCase()}`;
-      soon = days < 14;
+      until = true;
     }
   }
-  if (num === null) return null;
+  if (num === null || !next) return null;
+  // Only after mount: the static HTML can't know the visitor's time zone.
+  const local = mounted && HARD_DEADLINES.has(next.label) ? fmtLocal(aoeEnd(next.end)) : null;
   return (
-    <div className={`cd ${soon ? 'soon' : ''}`}>
+    <div className={`cd ${isOpen(next.label) ? 'open' : ''}`}>
       <span className="cd-num">{num}</span>
-      {label && <span className="cd-label">{label}</span>}
+      {label && <span className={`cd-label ${until ? 'until' : ''}`}>{label}</span>}
+      {local && <span className="cd-label">{local} local</span>}
       <style jsx>{`
         .cd {
           display: flex;
           flex-direction: column;
           align-items: flex-end;
           text-align: right;
-          min-width: 7.5rem;
         }
         .cd-num {
-          font-family: var(--font-serif);
-          font-size: 1.55rem;
+          font-size: 0.95rem;
           font-weight: 600;
-          line-height: 1.1;
+          line-height: 1.35;
           color: var(--text);
           font-variant-numeric: tabular-nums;
         }
         .cd-num small {
-          font-family: var(--font-sans);
-          font-size: 0.8rem;
-          font-weight: 500;
-          color: var(--text-faint);
+          font-size: inherit;
         }
         .cd-label {
-          margin-top: 0.2rem;
-          font-size: 0.8rem;
+          font-size: 0.72rem;
+          line-height: 1.45;
           color: var(--text-faint);
         }
-        .soon .cd-num {
+        .open .cd-num {
           color: var(--accent);
+        }
+        /* In the table the highlighted column already says what is next. */
+        @media (min-width: 1181px) {
+          .until {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+          }
         }
         @media (max-width: 760px) {
           .cd {
@@ -157,15 +158,16 @@ function Countdown({ next, now }: { next: Step | null; now: number | null }) {
   );
 }
 
-function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
+function ConferenceRow({ row, now, mounted }: { row: Row; now: number | null; mounted: boolean }) {
   const { d } = row;
+  const [expanded, setExpanded] = useState(false);
+  const hasMore = row.steps.some((s) => s.state === 'future');
   return (
-    <li className="row">
+    <li className={`row ${expanded ? 'expanded' : ''}`}>
       <div className="info">
         <a className="name" href={d.url} target="_blank" rel="noopener noreferrer">{d.conference}</a>
         <p className="meta">
           {d.location}
-          {d.confStart && <> · {fmtRange(d.confStart, d.confEnd)}, {asUtc(d.confStart).getUTCFullYear()}</>}
         </p>
         {d.note && <p className="note">{d.note}</p>}
       </div>
@@ -173,12 +175,17 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
       {row.steps.length > 0 ? (
         <ol className="track">
           {row.steps.map((s) => (
-            <li className={`step ${s.state}`} key={s.label}>
+            <li
+              className={`step ${s.state} ${isOpen(s.label) ? 'open' : ''}`}
+              style={{ '--col': COLUMNS.indexOf(s.label) + 1 } as CSSProperties}
+              key={s.label}
+            >
               <span className="dot" aria-hidden="true" />
               <span className="step-label">{s.label}</span>
               <span className="step-date">
                 {s.state === 'passed' && <span className="sr">(passed) </span>}
-                {fmtRange(s.start, s.end)}
+                <span className="day">{fmtRange(s.start, s.end)}</span>
+                <span className="year"> {s.end.slice(0, 4)}</span>
               </span>
             </li>
           ))}
@@ -187,15 +194,30 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
         <p className="tbd">TBA</p>
       )}
 
-      <Countdown next={row.next} now={now} />
+      {/* Narrow screens show only the next date until this is pressed. */}
+      {hasMore && (
+        <button
+          type="button"
+          className="more"
+          aria-expanded={expanded}
+          aria-label={`All ${d.conference} dates`}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      )}
+
+      <Countdown row={row} now={now} mounted={mounted} />
 
       <style jsx>{`
         .row {
           display: grid;
-          grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) auto;
+          grid-template-columns: var(--cols);
           align-items: center;
-          gap: 1.75rem;
-          padding: 1.25rem 0;
+          gap: 1.25rem;
+          padding: 0.8rem 1.25rem;
           border-bottom: 1px solid var(--border);
         }
         .row:last-child {
@@ -205,112 +227,79 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
           min-width: 0;
         }
         .name {
-          font-family: var(--font-serif);
-          font-size: 1.15rem;
+          display: block;
+          width: fit-content;
+          font-size: 0.95rem;
           font-weight: 600;
+          line-height: 1.35;
+          letter-spacing: -0.01em;
           color: var(--text);
         }
         .name:hover {
           color: var(--accent);
         }
         .meta {
-          margin-top: 0.15rem;
-          font-size: 0.85rem;
+          font-size: 0.78rem;
+          line-height: 1.45;
           color: var(--text-muted);
         }
         .note {
-          margin-top: 0.15rem;
-          font-size: 0.78rem;
-          font-style: italic;
+          font-size: 0.72rem;
+          line-height: 1.45;
           color: var(--text-faint);
         }
         .track {
           list-style: none;
           display: grid;
-          grid-auto-flow: column;
-          grid-auto-columns: minmax(0, 1fr);
+          grid-template-columns: repeat(${COLUMNS.length}, minmax(0, 1fr));
+          align-items: center;
         }
         .step {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          gap: 0.1rem;
+          grid-column: var(--col);
           min-width: 0;
-          padding-top: 1.1rem;
           padding-right: 0.4rem;
         }
-        /* connecting line */
-        .step::before {
-          content: '';
-          position: absolute;
-          top: 4px;
-          left: 0;
-          right: 0;
-          height: 1px;
-          background: var(--border-strong);
-        }
-        .step:last-child::before {
-          right: auto;
-          width: 0;
-        }
-        .step.passed::before {
-          background: var(--text-faint);
-        }
-        .dot {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 9px;
-          height: 9px;
-          border-radius: 50%;
-          background: var(--bg);
-          border: 1.5px solid var(--border-strong);
-        }
-        .step-label {
-          font-size: 0.68rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.01em;
-          line-height: 1.25;
-          color: var(--text-faint);
-          /* may wrap at the hyphen in "Camera-ready", never mid-word */
-          white-space: normal;
-        }
         .step-date {
-          font-size: 0.88rem;
+          display: inline-block;
+          font-size: 0.84rem;
           color: var(--text-muted);
           font-variant-numeric: tabular-nums;
-          white-space: nowrap;
+          line-height: 1.35;
         }
-        .step.passed .dot {
-          background: var(--text-faint);
-          border-color: var(--text-faint);
+        .year {
+          font-size: 0.72rem;
+          font-weight: 400;
+          color: var(--text-faint);
         }
-        .step.passed .step-label,
         .step.passed .step-date {
           color: var(--text-faint);
+        }
+        .step.passed .day {
           text-decoration: line-through;
-          opacity: 0.7;
-        }
-        .step.next .dot,
-        .step.current .dot {
-          border-color: var(--accent);
-          background: var(--accent);
-          box-shadow: 0 0 0 3px var(--accent-soft);
-        }
-        .step.next .step-label,
-        .step.current .step-label {
-          color: var(--accent);
         }
         .step.next .step-date,
         .step.current .step-date {
           color: var(--text);
           font-weight: 600;
         }
+        .step.next.open .step-date,
+        .step.current.open .step-date {
+          color: var(--accent);
+          background: var(--accent-soft);
+          border-radius: 6px;
+          padding: 0.2rem 0.5rem;
+          margin-left: -0.5rem;
+        }
+        .step.next.open .year,
+        .step.current.open .year {
+          color: inherit;
+        }
         .tbd {
-          font-size: 0.88rem;
-          font-style: italic;
+          font-size: 0.84rem;
           color: var(--text-faint);
+        }
+        .more {
+          display: none;
         }
         .sr {
           position: absolute;
@@ -319,44 +308,117 @@ function ConferenceRow({ row, now }: { row: Row; now: number | null }) {
           overflow: hidden;
           clip: rect(0 0 0 0);
         }
+        /* Table: the header names the columns, so labels are only read aloud. */
+        @media (min-width: 1181px) {
+          .year {
+            display: block;
+          }
+          .dot {
+            display: none;
+          }
+          .step-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+          }
+        }
+        /* Narrow: a list of what is still ahead, each date with its own label. */
         @media (max-width: 1180px) {
           .row {
             grid-template-columns: minmax(0, 1fr) auto;
-            gap: 1rem 1.5rem;
+            align-items: start;
+            gap: 0.8rem 0.6rem;
+            padding: 1rem 1.1rem;
           }
           .track {
             grid-column: 1 / -1;
             grid-row: 2;
-          }
-        }
-        @media (max-width: 760px) {
-          .track {
-            grid-auto-flow: row;
-            grid-auto-columns: auto;
-            gap: 0.6rem;
+            grid-template-columns: none;
+            gap: 0.5rem;
           }
           .step {
-            flex-direction: row;
+            grid-column: auto;
+            position: relative;
+            display: flex;
             align-items: baseline;
-            gap: 0.75rem;
-            padding: 0 0 0 1.4rem;
+            gap: 0.6rem;
+            padding: 0 0 0 1.2rem;
+          }
+          .step.passed,
+          .row:not(.expanded) .step.future,
+          .row:not(.expanded) .step::before {
+            display: none;
+          }
+          .step.next,
+          .step.current {
+            padding-right: 2.2rem;
+          }
+          .more {
+            grid-column: 2;
+            grid-row: 2;
+            align-self: start;
+            justify-self: end;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            margin: -9px -10px -9px 0;
+            color: var(--text-faint);
+            background: none;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+          }
+          .more svg {
+            transition: transform 0.18s ease;
+          }
+          .expanded .more svg {
+            transform: rotate(180deg);
+          }
+          .step-date {
+            font-size: 0.8rem;
+            white-space: nowrap;
           }
           .step::before {
+            content: '';
+            position: absolute;
             top: 9px;
-            bottom: -0.6rem;
+            bottom: -0.9rem;
             left: 4px;
-            right: auto;
             width: 1px;
-            height: auto;
+            background: var(--border-strong);
           }
           .step:last-child::before {
             display: none;
           }
           .dot {
-            top: 5px;
+            position: absolute;
+            top: 8px;
+            left: 0;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 1.5px solid var(--border-strong);
+          }
+          .step.next .dot,
+          .step.current .dot {
+            background: var(--text-muted);
+            border-color: var(--text-muted);
+          }
+          .step.next.open .dot,
+          .step.current.open .dot {
+            background: var(--accent);
+            border-color: var(--accent);
           }
           .step-label {
-            min-width: 7rem;
+            min-width: 5.8rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
           }
         }
       `}</style>
@@ -372,7 +434,10 @@ export function getStaticProps() {
 
 export default function DeadlinesPage({ builtAt }: { builtAt: number }) {
   const [now, setNow] = useState<number | null>(builtAt);
+  const [mounted, setMounted] = useState(false);
+  const [openOnly, setOpenOnly] = useState(false);
   useEffect(() => {
+    setMounted(true);
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(t);
@@ -381,6 +446,8 @@ export default function DeadlinesPage({ builtAt }: { builtAt: number }) {
   const rows = deadlines.map((d) => buildRow(d, now)).sort((a, b) => a.sortKey - b.sortKey);
   // Conferences that have already finished are hidden entirely.
   const upcoming = rows.filter((r) => !r.ended);
+  const open = upcoming.filter((r) => r.d.paper && now !== null && now <= aoeEnd(r.d.paper));
+  const shown = openOnly ? open : upcoming;
 
   return (
     <div className="page">
@@ -395,18 +462,31 @@ export default function DeadlinesPage({ builtAt }: { builtAt: number }) {
         <Link href="/" className="back">← Home</Link>
         <h1 className="title">Deadlines</h1>
         <p className="subtitle">
-          Key dates for conferences I follow, ordered by what&rsquo;s due next.
-          All times are 11:59 pm AoE unless the venue says otherwise.
+          Sorted by what&rsquo;s due next. Deadlines are 11:59 pm AoE.
         </p>
       </header>
 
       <section>
-        <h2 className="group">Upcoming</h2>
+        <div className="bar" role="group" aria-label="Filter conferences">
+          <button type="button" aria-pressed={!openOnly} onClick={() => setOpenOnly(false)}>
+            All <span>{upcoming.length}</span>
+          </button>
+          <button type="button" aria-pressed={openOnly} onClick={() => setOpenOnly(true)}>
+            <i aria-hidden="true" />Open for submission <span>{open.length}</span>
+          </button>
+        </div>
+        <div className="card">
+        <div className="cols" aria-hidden="true">
+          <span>Venue</span>
+          <div>{COLUMNS.map((c) => <span key={c}>{c}</span>)}</div>
+          <span className="left">Next in</span>
+        </div>
         <ul className="list">
-          {upcoming.map((r) => <ConferenceRow key={r.d.conference} row={r} now={now} />)}
+          {shown.map((r) => <ConferenceRow key={r.d.conference} row={r} now={now} mounted={mounted} />)}
         </ul>
+        {shown.length === 0 && <p className="empty">Nothing is open for submission right now.</p>}
+        </div>
       </section>
-
 
       <footer className="footer">
         <Link href="/" className="back">← Back to home</Link>
@@ -415,9 +495,10 @@ export default function DeadlinesPage({ builtAt }: { builtAt: number }) {
 
       <style jsx>{`
         .page {
-          max-width: 1180px;
+          --cols: 11.5rem minmax(0, 1fr) 7.6rem;
+          max-width: 1280px;
           margin: 0 auto;
-          padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 2rem) 3rem;
+          padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 4vw, 2rem) 3rem;
         }
         .page :global(.back) {
           display: inline-block;
@@ -428,30 +509,96 @@ export default function DeadlinesPage({ builtAt }: { builtAt: number }) {
           color: var(--accent);
         }
         .head {
-          margin-bottom: 2.5rem;
+          margin-bottom: 1.25rem;
         }
         .title {
-          margin-top: 1.6rem;
+          margin-top: 0.75rem;
           font-family: var(--font-serif);
-          font-size: clamp(2rem, 1.5rem + 1.8vw, 2.7rem);
+          font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.3rem);
           font-weight: 600;
           letter-spacing: -0.015em;
           color: var(--text);
         }
         .subtitle {
-          margin-top: 0.6rem;
-          max-width: 60ch;
-          font-size: 1rem;
+          margin-top: 0.3rem;
+          max-width: 90ch;
+          font-size: 0.9rem;
           color: var(--text-muted);
         }
-        .group {
-          font-size: 0.75rem;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+        .bar {
+          display: flex;
+          gap: 0.4rem;
+          margin-bottom: 0.8rem;
+        }
+        .bar button {
+          padding: 0.35rem 0.8rem;
+          font: inherit;
+          font-size: 0.8rem;
+          font-weight: 500;
+          color: var(--text-muted);
+          background: none;
+          border: 1px solid transparent;
+          border-radius: 999px;
+          cursor: pointer;
+        }
+        .bar button:hover {
+          color: var(--text);
+        }
+        .bar button[aria-pressed='true'] {
+          color: var(--text);
+          background: var(--surface);
+          border-color: var(--border-strong);
+        }
+        .card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-md);
+          box-shadow: var(--shadow-sm);
+        }
+        .cols {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          display: grid;
+          grid-template-columns: var(--cols);
+          gap: 1.25rem;
+          padding: 0.7rem 1.25rem;
+          font-size: 0.74rem;
+          font-weight: 500;
           color: var(--text-faint);
-          padding-bottom: 0.6rem;
-          border-bottom: 1px solid var(--border-strong);
+          background: var(--surface);
+          border-radius: var(--radius-md) var(--radius-md) 0 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .cols div {
+          display: grid;
+          grid-template-columns: repeat(${COLUMNS.length}, minmax(0, 1fr));
+        }
+        .left {
+          text-align: right;
+        }
+        @media (max-width: 1180px) {
+          .cols {
+            display: none;
+          }
+        }
+        .bar i {
+          display: inline-block;
+          width: 8px;
+          height: 8px;
+          margin-right: 0.4rem;
+          border-radius: 50%;
+          background: var(--accent);
+          vertical-align: 0.08em;
+        }
+        .bar span {
+          margin-left: 0.15rem;
+          color: var(--text-faint);
+          font-variant-numeric: tabular-nums;
+        }
+        .empty {
+          padding: 2rem 1.25rem;
+          color: var(--text-faint);
         }
         .list {
           list-style: none;

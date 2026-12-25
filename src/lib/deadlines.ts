@@ -34,18 +34,19 @@ export const deadlines: Deadline[] = [
     conference: 'KDD 2027',
     url: 'https://kdd2027.kdd.org/research-track-call-for-papers/',
     location: 'San Jose, USA',
-    abstract: '2026-07-19',
-    paper: '2026-07-26',
-    rebuttalStart: '2026-09-29',
-    rebuttalEnd: '2026-10-13',
-    notification: '2026-11-14',
+    abstract: '2027-01-18',
+    paper: '2027-01-25',
+    rebuttalStart: '2027-03-22',
+    rebuttalEnd: '2027-04-04',
+    notification: '2027-05-03',
+    cameraReady: '2027-05-17',
     confStart: '2027-08-01',
     confEnd: '2027-08-05',
-    note: 'Research Track, First Cycle',
+    note: 'Research Track, Second Cycle',
   },
   {
     conference: 'WSDM 2027',
-    url: 'https://www.wsdm-conference.org/2027/',
+    url: 'https://www.wsdm-conference.org/2027/cffp.html',
     location: 'Hong Kong',
     abstract: '2026-08-17',
     paper: '2026-08-24',
@@ -66,7 +67,7 @@ export const deadlines: Deadline[] = [
   {
     conference: 'ICLR 2027',
     url: 'https://iclr.cc/Conferences/2027/Dates',
-    location: 'California, USA',
+    location: 'San Francisco, USA',
     abstract: '2026-09-18',
     paper: '2026-09-25',
     rebuttalStart: '2026-11-05',
@@ -119,6 +120,7 @@ export const deadlines: Deadline[] = [
     abstract: '2026-10-08',
     paper: '2026-10-15',
     notification: '2026-12-15',
+    cameraReady: '2027-01-12',
     confStart: '2027-03-07',
     confEnd: '2027-03-11',
   },
@@ -136,7 +138,7 @@ export const deadlines: Deadline[] = [
   },
   {
     conference: 'COLM 2027',
-    url: 'https://colmweb.org/',
+    url: 'https://colm.cc/',
     location: 'TBD',
     paper: '',
     confStart: '',
@@ -161,35 +163,69 @@ export const deadlines: Deadline[] = [
     url: 'https://2027.aclweb.org/',
     location: 'Kyoto, Japan',
     paper: '2027-01-04',
+    rebuttalStart: '2027-02-14',
+    rebuttalEnd: '2027-02-18',
+    commitment: '2027-03-15',
+    notification: '2027-05-07',
+    cameraReady: '2027-05-21',
     confStart: '2027-08-17',
     confEnd: '2027-08-22',
-    note: 'ARR January 2027 cycle; later dates TBA',
+    note: 'ARR January 2027 cycle',
   },
   {
     conference: 'ICML 2027',
     url: 'https://icml.cc/Conferences/2027/Dates',
-    location: 'TBD',
+    location: 'Rio de Janeiro, Brazil',
     abstract: '2027-01-14',
     paper: '2027-01-22',
     notification: '2027-05-03',
     confStart: '2027-08-02',
     confEnd: '2027-08-04',
-    note: 'First-stage rejections Feb 23, 2027',
+    note: 'First rejections Feb 23, 2027',
   },
   {
     conference: 'EMNLP 2027',
     url: 'https://2027.emnlp.org/',
-    location: 'TBD',
-    paper: '',
-    confStart: '',
-    confEnd: '',
+    location: 'Riviera Maya, Mexico',
+    paper: '2027-04-05',
+    confStart: '2027-11-02',
+    confEnd: '2027-11-07',
+    note: 'ARR submission; later dates TBA',
   },
   {
     conference: 'CIKM 2027',
     url: 'https://cikm2027.org/',
-    location: 'TBD',
+    location: 'Sydney, Australia',
     paper: '',
-    confStart: '',
-    confEnd: '',
+    confStart: '2027-11-01',
+    confEnd: '2027-11-05',
+    note: 'Submission dates TBA',
   },
 ];
+
+export interface Milestone {
+  label: string;
+  start: string;
+  end: string;
+}
+
+// The published dates of a conference, in order.
+export function steps(d: Deadline): Milestone[] {
+  const s: Milestone[] = [];
+  if (d.abstract) s.push({ label: 'Abstract', start: d.abstract, end: d.abstract });
+  if (d.paper) s.push({ label: 'Full paper', start: d.paper, end: d.paper });
+  if (d.rebuttalStart) s.push({ label: 'Rebuttal', start: d.rebuttalStart, end: d.rebuttalEnd ?? d.rebuttalStart });
+  if (d.commitment) s.push({ label: 'Commitment', start: d.commitment, end: d.commitment });
+  if (d.notification) s.push({ label: 'Notification', start: d.notification, end: d.notification });
+  if (d.cameraReady) s.push({ label: 'Camera-ready', start: d.cameraReady, end: d.cameraReady });
+  if (d.confStart) s.push({ label: 'Conference', start: d.confStart, end: d.confEnd || d.confStart });
+  return s;
+}
+
+// Deadlines are published as "11:59 pm AoE" (UTC-12), so a date is only
+// over once it has ended everywhere on Earth.
+export const aoeStart = (iso: string) => new Date(`${iso}T00:00:00-12:00`).getTime();
+export const aoeEnd = (iso: string) => new Date(`${iso}T23:59:59-12:00`).getTime();
+
+// Steps an author has to act on by a specific moment (not just dates to expect).
+export const HARD_DEADLINES = new Set(['Abstract', 'Full paper', 'Commitment', 'Camera-ready']);

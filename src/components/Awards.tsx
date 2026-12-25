@@ -34,11 +34,11 @@ export default function Awards() {
           padding: 0;
           display: flex;
           flex-direction: column;
-          gap: 0.55rem;
+          gap: 0.35rem;
         }
         li {
           display: grid;
-          grid-template-columns: 1.4rem 3.4rem 1fr;
+          grid-template-columns: 1.4rem 4rem 1fr;
           align-items: baseline;
           gap: 0.5rem;
           font-size: 0.98rem;
@@ -52,6 +52,7 @@ export default function Awards() {
           font-variant-numeric: tabular-nums;
           font-weight: 500;
           font-size: 0.9rem;
+          white-space: nowrap;
         }
         .text {
           color: var(--text-muted);
