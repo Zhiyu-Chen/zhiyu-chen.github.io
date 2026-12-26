@@ -1,11 +1,14 @@
 import Section from './Section';
 
+// Every entry ends with its latest year.
+const lastYear = (entry: string) => Number(entry.slice(-4));
+
 const reviewer = [
   'WSDM 2022–2027', 'NeurIPS 2023–2026', 'SIGIR 2022–2027', 'CIKM 2020, 2025',
   'KDD 2022–2025', 'ICLR 2024–2026', 'TheWebConf 2022–2026', 'COLING 2022, 2025',
   'NAACL 2025', 'SemEval 2024–2025', 'ECML PKDD 2023–2024', 'EMNLP 2023–2024',
   'IJCAI 2023', 'ACL 2023', 'TKDE 2021',
-];
+].sort((a, b) => lastYear(b) - lastYear(a)); // most recent service first
 
 export default function Services() {
   return (
