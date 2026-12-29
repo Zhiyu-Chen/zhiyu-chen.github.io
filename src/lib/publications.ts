@@ -6,9 +6,19 @@ export interface Publication {
   tag: string;
   year: number;
   award?: string;
+  video?: string;
 }
 
 export const publications: Publication[] = [
+  {
+    title: 'Skills on Board: Maintaining Agent Skills as Typed Data',
+    url: 'https://www.amazon.science/publications/skills-on-board-maintaining-agent-skills-as-typed-data',
+    authors: 'L. Liu, J. Qu, Z. Chen, P. Zhang, O. Alonso',
+    venue: 'WSDM (Demo)',
+    tag: 'WSDM',
+    year: 2027,
+    video: 'https://www.youtube.com/watch?v=G_XJpzWnH_c',
+  },
   {
     title: 'DI-Bench: Systematically Generating In-Domain Data Intelligence Benchmarks for Enterprise Agents',
     url: 'https://aclanthology.org/2026.emnlp-industry.183/',

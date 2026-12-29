@@ -58,11 +58,22 @@ export default function Section({ title, children, id, aside, className = '' }: 
         .section-content {
           color: var(--text-muted);
         }
+        @media (max-width: 900px) {
+          .section {
+            scroll-margin-top: 2.5rem; /* clear the fixed menu */
+          }
+        }
         @media (prefers-reduced-motion: no-preference) {
           @supports (animation-timeline: view()) {
+            /* Move the contents, not the section: a shifted section would make
+               menu links stop at the wrong place. */
             .section {
+              view-timeline: --section block;
+            }
+            .section-head,
+            .section-content {
               animation: section-rise linear both;
-              animation-timeline: view();
+              animation-timeline: --section;
               animation-range: entry 0% entry 25%;
             }
           }

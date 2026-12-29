@@ -57,6 +57,7 @@ export default function Publications() {
                   <div className="pub-meta">
                     <span className="venue">{p.venue} {p.year}</span>
                     <a className="pdf" href={p.url} target="_blank" rel="noopener noreferrer">[pdf]</a>
+                    {p.video && <a className="pdf" href={p.video} target="_blank" rel="noopener noreferrer">[video]</a>}
                     {p.award && <span className="award">★ {p.award}</span>}
                   </div>
                 </li>
