@@ -24,7 +24,7 @@ export default function BlogPost({ post }: { post: Post }) {
       </Head>
 
       <article className="article">
-        <Link href="/#blog" className="back">← Back</Link>
+        <Link href="/blog" className="back">← Blog</Link>
         <h1 className="article-title">{post.title}</h1>
         <div className="article-date">{post.date}</div>
         {post.tags.length > 0 && (
@@ -40,7 +40,7 @@ export default function BlogPost({ post }: { post: Post }) {
       </article>
 
       <footer className="footer">
-        <Link href="/#blog" className="back">← Back to home</Link>
+        <Link href="/" className="back">← Back to home</Link>
         <p>© {new Date().getFullYear()} Zhiyu Chen</p>
       </footer>
 
