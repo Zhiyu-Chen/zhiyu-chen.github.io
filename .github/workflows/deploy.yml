@@ -55,13 +55,9 @@ jobs:
           cache: ${{ steps.detect-package-manager.outputs.manager }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          # Automatically inject basePath in your Next.js configuration file and disable
-          # server side image optimization (https://nextjs.org/docs/api-reference/next/image#unoptimized).
-          #
-          # You may need to alter this section to configure the basePath in your next.config.js file
-          # if you intend to deploy your site to a subpath.
-          static_site_generator: next
+        # No static_site_generator: it would write its own next.config.js, which Next
+        # loads instead of next.config.ts. The site is served from the domain root,
+        # so the basePath it injects is not needed.
       - name: Restore cache
         uses: actions/cache@v4
         with:
